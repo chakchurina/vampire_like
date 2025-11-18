@@ -1,8 +1,8 @@
-import pygame
-import sys
-import random
 import math
 import os
+import pygame
+import random
+import sys
 
 # тут лежат все наши главные настройки и цвета
 screen_width = 1600
@@ -11,7 +11,7 @@ fps = 60
 tile_size = 100
 
 # цвета (rgb)
-black = (0, 0, 0);
+black = (0, 0, 0); 
 white = (255, 255, 255);
 player_color = (0, 150, 255);
 attack_color = (255, 200, 0);
@@ -32,7 +32,7 @@ projectile_color = (0, 200, 255)
 class Camera:
     def __init__(self):
         # запоминаем, где мы находимся в мире и размеры экрана
-        self.world_x = 0.0;
+        self.world_x = 0.0; 
         self.world_y = 0.0;
         self.screen_width = screen_width;
         self.screen_height = screen_height
@@ -44,7 +44,7 @@ class Camera:
         self.world_x += (target_world_x - self.world_x) * 0.1
         self.world_y += (target_world_y - self.world_y) * 0.1
 
-    def apply_to_coords(self, world_x, world_y):
+    def apply_to_coords(self, world_x, world_y): 
         # превращаем мировые координаты (например, 1000, 500) в экранные (например, 800, 450)
         screen_x = int(world_x - self.world_x + self.half_width);
         screen_y = int(world_y - self.world_y + self.half_height)
@@ -55,7 +55,7 @@ class Camera:
         screen_x, screen_y = self.apply_to_coords(world_rect.x, world_rect.y)
         return pygame.Rect(screen_x, screen_y, world_rect.width, world_rect.height)
 
-    def is_rect_on_screen(self, world_rect):
+    def is_rect_on_screen(self, world_rect): 
         # проверяем, видим ли мы вообще этот объект? (чтобы не рисовать лишнего)
         # создаем "рамку" чуть больше экрана, для запаса
         screen_world_rect = pygame.Rect(self.world_x - self.half_width - tile_size,
@@ -69,7 +69,7 @@ class XPSphere(pygame.sprite.Sprite):
     def __init__(self, world_x, world_y, xp_value=1):
         # просто создаем шарик в нужном месте
         super().__init__()
-        self.world_x = world_x;
+        self.world_x = world_x; 
         self.world_y = world_y;
         self.xp_value = xp_value;
         self.speed = 4
@@ -87,7 +87,7 @@ class XPSphere(pygame.sprite.Sprite):
             self.world_y += (dy / dist) * self.speed
         self.rect.center = (int(self.world_x), int(self.world_y))
 
-    def draw(self, surface, camera):
+    def draw(self, surface, camera): 
         # рисуем себя, если камера нас видит
         if camera.is_rect_on_screen(self.rect):
             surface.blit(self.image, camera.apply_to_rect(self.rect))
@@ -112,7 +112,7 @@ class AnimatedAttackVisual(pygame.sprite.Sprite):
         self.current_angle = start_angle
         self.current_scale = 0.0
 
-    def update(self):
+    def update(self): 
         # тут вся анимация: рост, вращение и проверка, не пора ли исчезнуть
         elapsed = pygame.time.get_ticks() - self.creation_time
         if elapsed > self.lifetime_ms:
@@ -130,13 +130,13 @@ class AnimatedAttackVisual(pygame.sprite.Sprite):
         self.image = pygame.transform.rotozoom(self.base_image, self.current_angle, self.current_scale)
         self.rect = self.image.get_rect(center=self.world_center)
 
-    def draw(self, surface, camera):
+    def draw(self, surface, camera): 
         if camera.is_rect_on_screen(self.rect):
             surface.blit(self.image, camera.apply_to_rect(self.rect))
 
 
 # один шарик, который летает вокруг игрока (оружие "сферы")
-class OrbitalSprite(pygame.sprite.Sprite):
+class OrbitalSprite(pygame.sprite.Sprite): 
     def __init__(self, image, damage, angle_offset):
         super().__init__();
         self.image = image;
@@ -146,7 +146,7 @@ class OrbitalSprite(pygame.sprite.Sprite):
         self.damage = damage;
         self.angle_offset = angle_offset
         self.last_hit_enemies = {};  # чтобы не бить одного и того же врага 100 раз в секунду
-        self.hit_cooldown = 1000
+        self.hit_cooldown = 1000 
 
     def update_position(self, player_world_x, player_world_y, angle, orbit_radius):
         # оружие сказало нам, где быть, мы туда и встаем (с учетом общего угла и радиуса)
@@ -155,7 +155,7 @@ class OrbitalSprite(pygame.sprite.Sprite):
         self.world_y = player_world_y + math.sin(total_angle) * orbit_radius
         self.rect.center = (int(self.world_x), int(self.world_y))
 
-    def can_hit_enemy(self, enemy):
+    def can_hit_enemy(self, enemy): 
         # проверяем, прошел ли "кулдаун" для этого конкретного врага
         current_time = pygame.time.get_ticks()
         if enemy not in self.last_hit_enemies:
@@ -172,7 +172,7 @@ class OrbitalSprite(pygame.sprite.Sprite):
 
 
 # ледяной осколок, летящий в цель
-class ProjectileSprite(pygame.sprite.Sprite):
+class ProjectileSprite(pygame.sprite.Sprite): 
     def __init__(self, image, world_x, world_y, target_enemy, freeze_duration):
         super().__init__();
         self.image = image
@@ -214,7 +214,7 @@ class Weapon:
         self.area_width = area_size_tuple[0];
         self.area_height = area_size_tuple[1]
         self.last_attack_time = 0;
-        self.level = 0;
+        self.level = 0; 
         self.max_level = 5
         self.last_target_direction = (1, 0)  # куда бить, если врагов нет
 
@@ -240,7 +240,7 @@ class Weapon:
 
 
 # мачете. бьет в сторону ближайшего врага
-class Machete(Weapon):
+class Machete(Weapon): 
     def __init__(self):
         super().__init__(damage=10, cooldown_ms=800, area_size_tuple=(120, 120))
 
@@ -271,7 +271,7 @@ class Machete(Weapon):
         base_image = pygame.transform.scale(assets['weapon_machete'], (int(current_size), int(current_size)))
 
         # создаем ту самую "вспышку" удара с нужным углом
-        AnimatedAttackVisual(
+        AnimatedAttackVisual( 
             (attack_center_x, attack_center_y),
             base_image,
             self.damage,
@@ -297,7 +297,7 @@ class Knife(Weapon):
             vx, vy = (dx / dist), (dy / dist)
             self.last_target_direction = (vx, vy)
         else:
-            vx, vy = self.last_target_direction
+            vx, vy = self.last_target_direction 
 
         angle_rad = math.atan2(-vy, vx);
         angle_deg = math.degrees(angle_rad)
@@ -320,7 +320,7 @@ class Knife(Weapon):
         game_ref.play_sound('swing')
 
 
-# молот. медленный, но мощный и бьет "насквозь"
+# молот. медленный, но мощный и бьет "насквозь" 
 class Hammer(Weapon):
     def __init__(self):
         super().__init__(damage=25, cooldown_ms=2000, area_size_tuple=(180, 180))
@@ -338,7 +338,7 @@ class Hammer(Weapon):
             vx, vy = self.last_target_direction
 
         angle_rad = math.atan2(-vy, vx);
-        angle_deg = math.degrees(angle_rad)
+        angle_deg = math.degrees(angle_rad) 
 
         current_size = self.area_width * player.attack_radius_multiplier
         offset_distance = current_size * 0.3
@@ -352,7 +352,7 @@ class Hammer(Weapon):
             base_image,
             self.damage,
             lifetime_ms=500,
-            start_angle=angle_deg,
+            start_angle=angle_deg, 
             penetrating=True
         ).add(attack_group)
         game_ref.play_sound('swing')
@@ -364,7 +364,7 @@ class OrbitalWeapon(Weapon):
         super().__init__(damage=5)
         # сколько шариков и какой радиус на каждом уровне
         self.level_map = {1: (2, 100), 2: (3, 100), 3: (5, 120), 4: (6, 120), 5: (7, 130)}
-        self.spheres = pygame.sprite.Group();
+        self.spheres = pygame.sprite.Group(); 
         # нам нужна ссылка на группу, чтобы добавлять шарики прямо туда
         self.spheres_group_ref = persistent_attack_group
         self.angle = 0.0;
@@ -380,7 +380,7 @@ class OrbitalWeapon(Weapon):
         if self.angle > 2 * math.pi: self.angle -= 2 * math.pi
         current_radius = self.orbit_radius * player.attack_radius_multiplier
         # говорим каждому шарику, где он должен быть
-        for sphere in self.spheres:
+        for sphere in self.spheres: 
             sphere.update_position(player.world_x, player.world_y, self.angle, current_radius)
 
     def level_up(self):
@@ -393,7 +393,7 @@ class OrbitalWeapon(Weapon):
             angle_offset = (2 * math.pi / num_spheres) * i
             new_sphere = OrbitalSprite(self.assets['orbital'], self.damage, angle_offset)
             self.spheres.add(new_sphere);
-            self.spheres_group_ref.add(new_sphere)
+            self.spheres_group_ref.add(new_sphere) 
 
 
 # огненный круг вокруг игрока, который постоянно дамажит
@@ -416,7 +416,7 @@ class AuraWeapon(Weapon):
         image = pygame.Surface((size, size), pygame.SRCALPHA)
         pygame.draw.circle(image, aura_color, (self.radius, self.radius), self.radius)
         if hasattr(self, 'aura_sprite'):
-            self.aura_sprite.image = image;
+            self.aura_sprite.image = image; 
             self.aura_sprite.rect = image.get_rect()
             self.aura_sprite.parent_aura = self;
             return self.aura_sprite
@@ -438,7 +438,7 @@ class AuraWeapon(Weapon):
         # та же логика "кулдауна", что и у орбит
         current_time = pygame.time.get_ticks()
         if enemy not in self.last_hit_enemies or current_time - self.last_hit_enemies[enemy] > self.hit_cooldown:
-            self.last_hit_enemies[enemy] = current_time
+            self.last_hit_enemies[enemy] = current_time 
             return True
         return False
 
@@ -453,7 +453,7 @@ class AuraWeapon(Weapon):
 
     def level_up(self):
         # при прокачке увеличиваем урон, радиус и перерисовываем круг
-        if self.level >= self.max_level: return
+        if self.level >= self.max_level: return 
         self.level += 1;
         self.damage += 2;
         self.radius += 20
@@ -466,7 +466,7 @@ class ProjectileWeapon(Weapon):
         super().__init__(cooldown_ms=2000)
         self.level = 0;
         self.max_level = 5;
-        self.projectiles_to_fire = 1
+        self.projectiles_to_fire = 1 
         self.freeze_duration = 1000;
         self.projectile_group_ref = projectile_group
         self.assets = assets
@@ -480,7 +480,7 @@ class ProjectileWeapon(Weapon):
             targets = self.find_nearest_enemies(player, enemy_group, self.projectiles_to_fire)
             if targets:
                 game_ref.play_sound('projectile')
-                # создаем по снаряду на каждую цель
+                # создаем по снаряду на каждую цель 
                 for target in targets:
                     new_projectile = ProjectileSprite(self.assets['projectile'], player.world_x, player.world_y, target,
                                                       self.freeze_duration)
@@ -497,7 +497,7 @@ class ProjectileWeapon(Weapon):
 
 
 # обычный враг-моб
-class Enemy(pygame.sprite.Sprite):
+class Enemy(pygame.sprite.Sprite): 
     def __init__(self, world_x, world_y, image, health=20, speed=2, xp_reward=1, damage=10, score_value=10):
         super().__init__()
         self.world_x = world_x;
@@ -527,7 +527,7 @@ class Enemy(pygame.sprite.Sprite):
 
     def take_damage(self, amount, xp_group):
         # получаем урон. если хп кончилось - умираем
-        self.health -= amount
+        self.health -= amount 
         if self.health <= 0:
             # смерть: создаем шарик опыта и удаляем себя
             if xp_group is not None:
@@ -548,7 +548,7 @@ class Enemy(pygame.sprite.Sprite):
 
     def update(self, player_world_rect, xp_group):
         # в каждом кадре проверяем, не пора ли "разморозиться"
-        if self.is_frozen and pygame.time.get_ticks() > self.freeze_timer:
+        if self.is_frozen and pygame.time.get_ticks() > self.freeze_timer: 
             self.is_frozen = False;
             self.speed = self.base_speed
             self.image = self.base_image
@@ -565,7 +565,7 @@ class Boss(Enemy):
         super().__init__(world_x, world_y, image, health, speed, xp_reward, damage, score_value)
 
     def freeze(self, duration_ms):
-        # босса нельзя заморозить полностью, только замедлить
+        # босса нельзя заморозить полностью, только замедлить 
         self.speed = self.base_speed * 0.5
         frozen_surf = self.base_image.copy()
         frozen_surf.fill(projectile_color, special_flags=pygame.BLEND_RGB_MULT)
@@ -588,7 +588,7 @@ class Player(pygame.sprite.Sprite):
         self.xp_to_next_level = 10
         self.magnet_radius = 150.0
         self.max_health = 100.0;
-        self.health = self.max_health
+        self.health = self.max_health 
         self.last_hit_time = 0;  # чтобы после удара неуязвимость 1 секунду
         self.invincibility_duration = 1000
         self.attack_radius_multiplier = 1.0
@@ -607,7 +607,7 @@ class Player(pygame.sprite.Sprite):
 
     def update(self, attack_group, persistent_attack_group, enemy_group, projectile_group, assets, game_ref):
         # главный апдейт игрока: двигаемся и говорим всему оружию обновиться
-        self.move()
+        self.move() 
         for weapon in self.weapons:
             weapon.update(self, attack_group, persistent_attack_group, enemy_group, projectile_group, assets, game_ref)
 
@@ -633,7 +633,7 @@ class Player(pygame.sprite.Sprite):
             self.level += 1
             self.xp_to_next_level = self.level * 10;
             level_up_occurred = True
-        return level_up_occurred
+        return level_up_occurred 
 
     def heal(self, amount):
         self.health += amount
@@ -656,7 +656,7 @@ class Game:
     def __init__(self):
         # готовим игру к запуску: экран, часы, шрифты, звуки и т.д.
         pygame.mixer.pre_init(44100, -16, 2, 512)
-        pygame.init()
+        pygame.init() 
         pygame.mixer.init()
         self.screen = pygame.display.set_mode((screen_width, screen_height))
         pygame.display.set_caption("vampire-like ")
@@ -682,7 +682,7 @@ class Game:
         self.attack_group = pygame.sprite.Group();
         self.persistent_attack_group = pygame.sprite.Group()
         self.projectile_group = pygame.sprite.Group();
-        self.enemy_group = pygame.sprite.Group()
+        self.enemy_group = pygame.sprite.Group() 
         self.xp_group = pygame.sprite.Group();
         self.player_sprite_group = pygame.sprite.GroupSingle()
         self.player = None
@@ -700,7 +700,7 @@ class Game:
         self.score = 0
         self.start_weapon_buttons = []
         self.generate_start_weapon_buttons()
-        self.passive_upgrade_pool = [];
+        self.passive_upgrade_pool = []; 
         self.new_weapon_upgrade_pool = []
         self.bgm_volume = 0.5;
         self.sfx_volume = 0.5
@@ -722,7 +722,7 @@ class Game:
                 # 'slash' и 'weapon_' имеют свой базовый размер, не масштабируем их
                 if 'slash' not in filename and 'weapon_' not in filename:
                     image = pygame.transform.scale(image, size)
-                print(f"загружен ассет: {filepath}")
+                print(f"загружен ассет: {filepath}") 
                 return image
             except Exception as e:
                 print(f"не удалось загрузить {filepath}: {e}. создан 'fallback'.")
@@ -748,7 +748,7 @@ class Game:
         return assets
 
     def load_sounds(self):
-        # загружаем музыку и все звуковые эффекты
+        # загружаем музыку и все звуковые эффекты 
         sounds = {};
         assets_path = "assets"
         try:
@@ -780,7 +780,7 @@ class Game:
     def play_sound(self, sound_name):
         # проигрываем звук с учетом текущей громкости эффектов
         if sound_name in self.sounds and self.sounds[sound_name]:
-            sound = self.sounds[sound_name]
+            sound = self.sounds[sound_name] 
             sound.set_volume(self.sfx_volume)
             sound.play()
 
